@@ -1,0 +1,189 @@
+
+import turtle as tortuga
+import random
+
+# Pantalla
+wind = tortuga.Screen()
+wind.title("Laberinto de serpientes 🐍")
+wind.bgcolor("red")
+wind.setup(width=600, height=600)
+wind.tracer(0)
+
+# Creación de la serpiente
+serpiente = tortuga.Turtle()
+serpiente.shape("square")
+serpiente.color("black")
+serpiente.penup()
+serpiente.goto(0, 0)
+serpiente.direccion = "Stop"
+
+# Crear la comida
+comida_serpiente = tortuga.Turtle()
+comida_serpiente.shape("circle")
+comida_serpiente.color("blue")
+comida_serpiente.speed(0)
+comida_serpiente.penup()
+comida_serpiente.goto(0, 100)
+
+# Crear la pluma del puntaje
+pluma = tortuga.Turtle()
+pluma.speed(0)
+pluma.color("white")
+pluma.penup()
+pluma.hideturtle()
+pluma.goto(0, 250)
+
+# Puntajes
+puntuacion = 0
+puntuacion_mas_alta = 0
+
+pluma.write("Puntuación: 0  Récord: 0",
+            align="center",
+            font=("Arial", 20, "normal"))
+
+# Lista para guardar el cuerpo
+segmentos = []
+
+# Estado del juego
+juego_activo = True
+
+
+# Funciones de movimiento
+def arriba():
+    if serpiente.direccion != "abajo":
+        serpiente.direccion = "arriba"
+
+def abajo():
+    if serpiente.direccion != "arriba":
+        serpiente.direccion = "abajo"
+
+def izquierda():
+    if serpiente.direccion != "derecha":
+        serpiente.direccion = "izquierda"
+
+def derecha():
+    if serpiente.direccion != "izquierda":
+        serpiente.direccion = "derecha"
+
+
+# Movimiento de la serpiente
+def mover():
+    if serpiente.direccion == "arriba":
+        serpiente.sety(serpiente.ycor() + 20)
+
+    if serpiente.direccion == "abajo":
+        serpiente.sety(serpiente.ycor() - 20)
+
+    if serpiente.direccion == "izquierda":
+        serpiente.setx(serpiente.xcor() - 20)
+
+    if serpiente.direccion == "derecha":
+        serpiente.setx(serpiente.xcor() + 20)
+
+
+# Función principal del juego
+
+def juego():
+    global puntuacion, puntuacion_mas_alta, juego_activo
+
+    if not juego_activo:
+        return
+
+    # Mover el cuerpo
+    for i in range(len(segmentos) - 1, 0, -1):
+        segmentos[i].goto(segmentos[i - 1].pos())
+
+    if len(segmentos) > 0:
+        segmentos[0].goto(serpiente.pos())
+
+    # Mover la serpiente
+    mover()
+
+    # Detectar si come la comida
+    if serpiente.distance(comida_serpiente) < 20:
+
+        # Cambiar la posición de la comida
+        x = random.randrange(-280, 281, 20)
+        y = random.randrange(-280, 281, 20)
+        comida_serpiente.goto(x, y)
+
+        # Sumar puntos
+        puntuacion += 10
+
+        if puntuacion > puntuacion_mas_alta:
+            puntuacion_mas_alta = puntuacion
+
+        # Crear un nuevo segmento
+        nuevo_segmento = tortuga.Turtle()
+        nuevo_segmento.shape("square")
+        nuevo_segmento.color("black")
+        nuevo_segmento.penup()
+
+        if serpiente.direccion == "arriba":
+            nuevo_segmento.goto(
+                serpiente.xcor(), serpiente.ycor() - 20)
+
+        elif serpiente.direccion == "abajo":
+            nuevo_segmento.goto(
+                serpiente.xcor(), serpiente.ycor() + 20)
+
+        elif serpiente.direccion == "derecha":
+            nuevo_segmento.goto(
+                serpiente.xcor() - 20, serpiente.ycor())
+
+        elif serpiente.direccion == "izquierda":
+            nuevo_segmento.goto(
+                serpiente.xcor() + 20, serpiente.ycor())
+
+        else:
+            nuevo_segmento.goto(serpiente.pos())
+
+        segmentos.append(nuevo_segmento)
+
+        # Actualizar el puntaje
+        pluma.clear()
+        pluma.write(
+            "Puntuación: {}  Récord: {}".format(
+                puntuacion, puntuacion_mas_alta
+            ),
+            align="center",
+            font=("Arial", 20, "normal")
+        )
+
+    # Detectar choque con las paredes
+    if (serpiente.xcor() > 290 or serpiente.xcor() < -290
+            or serpiente.ycor() > 290 or serpiente.ycor() < -290):
+        juego_activo = False
+
+    # Detectar choque con el propio cuerpo
+    for segmento in segmentos:
+        if segmento.distance(serpiente) < 10:
+            juego_activo = False
+
+    # Finalizar el juego
+    if not juego_activo:
+        pluma.goto(0, 0)
+        pluma.write(
+            "¡GAME OVER!",
+            align="center",
+            font=("Arial", 30, "bold")
+        )
+        wind.update()
+        return
+
+    wind.update()
+    wind.ontimer(juego, 150)
+
+
+
+# Activar las flechas
+wind.listen()
+wind.onkeypress(arriba, "Up")
+wind.onkeypress(abajo, "Down")
+wind.onkeypress(izquierda, "Left")
+wind.onkeypress(derecha, "Right")
+
+# Iniciar juego
+juego()
+
+tortuga.mainloop()
